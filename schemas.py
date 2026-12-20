@@ -79,3 +79,25 @@ class CheckoutIn(BaseModel):
     pack: str
     success_url: str
     cancel_url: str
+
+
+# ---------- Modo B: ativar sua base ----------
+class PrepareIn(BaseModel):
+    empresa: str          # empresa de quem vende
+    vendedor: str         # nome de quem vai falar com o lead
+    oferta: str           # o que está sendo oferecido, em 1-2 frases
+    ids: list[int] | None = None
+    temperature: str | None = "quente"   # quente | morno | frio | curioso
+    limit: int = Field(default=20, ge=1, le=100)
+
+
+class ContactEdit(BaseModel):
+    call_script: str | None = None
+    whatsapp_text: str | None = None
+    email_subject: str | None = None
+    email_body: str | None = None
+
+
+class ContactStatusIn(BaseModel):
+    status: str           # contatado | descartado
+    suprimir: bool = False  # True = nunca mais contatar (opt-out)

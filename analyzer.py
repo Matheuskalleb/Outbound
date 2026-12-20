@@ -3,10 +3,10 @@ import json
 import os
 import re
 
-import httpx
 from anthropic import Anthropic
 from bs4 import BeautifulSoup
 
+from .netguard import safe_get_text
 from .schemas import ICP
 
 MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5")
@@ -29,9 +29,8 @@ Baseie-se só no texto fornecido. Não invente clientes ou métricas."""
 
 def fetch_site_text(url: str) -> str:
     headers = {"User-Agent": "Mozilla/5.0 (compatible; OutboundIA/0.1)"}
-    r = httpx.get(url, headers=headers, timeout=15, follow_redirects=True)
-    r.raise_for_status()
-    soup = BeautifulSoup(r.text, "html.parser")
+    html = safe_get_text(url, headers=headers)
+    soup = BeautifulSoup(html, "html.parser")
     for tag in soup(["script", "style", "noscript", "svg"]):
         tag.decompose()
     title = soup.title.string.strip() if soup.title and soup.title.string else ""

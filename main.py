@@ -7,7 +7,9 @@ load_dotenv()
 
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request  # noqa: E402
 
-from . import billing, emailgen, gmail_client, sender, store  # noqa: E402
+import logging  # noqa: E402
+
+from . import base, billing, emailgen, gmail_client, ratelimit, sender, store  # noqa: E402
 from .analyzer import analyze_site  # noqa: E402
 from .auth import current_user  # noqa: E402
 from .leads import find_leads  # noqa: E402
@@ -16,10 +18,17 @@ from .schemas import (  # noqa: E402
     GenerateEmailsOut, Lead, LeadsIn, PipelineIn, SignupIn,
 )
 
-app = FastAPI(title="Outbound IA", version="0.4.0")
+app = FastAPI(title="Outbound IA", version="0.5.0")
 store.init_db()
+app.include_router(base.router)
 
 User = Depends(current_user)
+Costly = Depends(ratelimit.limit_user("costly", "RATE_COSTLY_PER_MIN", 30, 60))  # rotas que gastam IA/dados
+
+if not os.getenv("INVITE_CODE"):
+    logging.getLogger("uvicorn.error").warning(
+        "INVITE_CODE não definido: /signup está aberto a qualquer pessoa e concede créditos grátis."
+    )
 
 
 @app.get("/health")
@@ -29,7 +38,7 @@ def health():
 
 # ---------- Conta ----------
 @app.post("/signup")
-def signup(body: SignupIn):
+def signup(body: SignupIn, _rl: None = Depends(ratelimit.limit_ip("signup", "RATE_SIGNUP_PER_HOUR", 5, 3600))):
     """Devolve a API key UMA vez. Guarde-a: só o hash fica no banco."""
     invite = os.getenv("INVITE_CODE")
     if invite and body.invite_code != invite:
@@ -65,7 +74,7 @@ def gmail_callback(state: str, code: str):
 
 # ---------- Fases 1 e 2 ----------
 @app.post("/analyze", response_model=ICP)
-def analyze(body: AnalyzeIn, user: dict = User):
+def analyze(body: AnalyzeIn, user: dict = Costly):
     try:
         return analyze_site(str(body.url))
     except Exception as e:
@@ -73,7 +82,7 @@ def analyze(body: AnalyzeIn, user: dict = User):
 
 
 @app.post("/leads", response_model=list[Lead])
-def leads(body: LeadsIn, user: dict = User):
+def leads(body: LeadsIn, user: dict = Costly):
     try:
         return find_leads(body.icp, body.limit)
     except Exception as e:
@@ -81,14 +90,14 @@ def leads(body: LeadsIn, user: dict = User):
 
 
 @app.post("/pipeline")
-def pipeline(body: PipelineIn, user: dict = User):
+def pipeline(body: PipelineIn, user: dict = Costly):
     icp = analyze(AnalyzeIn(url=body.url), user)
     return {"icp": icp, "leads": leads(LeadsIn(icp=icp, limit=body.limit), user)}
 
 
 # ---------- Fase 3: e-mails com revisão manual ----------
 @app.post("/emails/generate", response_model=GenerateEmailsOut)
-def generate_emails(body: GenerateEmailsIn, user: dict = User):
+def generate_emails(body: GenerateEmailsIn, user: dict = Costly):
     if len(body.leads) > 100:
         raise HTTPException(422, "Máximo de 100 leads por chamada")
 

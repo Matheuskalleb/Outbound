@@ -59,9 +59,11 @@ do domínio) para ter mensagem de venda clara. Abrir as demais depois do 1º pag
 
 ## 7. Backlog priorizado
 - **P0** Verificador de DNS (SPF, DKIM, DMARC) — necessário para o teste de 30 envios.
-- **P1** Modo B: importar CSV -> classificar temperatura -> gerar roteiro de ligação e mensagem.
+- ~~P1 Modo B: importar CSV -> classificar temperatura -> gerar roteiro de ligação e mensagem.~~ **Feito (v0.5, falta validar com leads reais).**
 - **P1** Classificar respostas + sequência de follow-up (com aprovação).
 - **P1** Guardrails por vertical (primeiro: consórcio).
+- **P1** Métrica de custo por lead quente + orçamento diário por campanha.
+- **P2** Prévia grátis por domínio; link de agendamento automático na resposta positiva.
 - **P2** WhatsApp assistido; agenda (Cal.com); custo por lead quente; integração RD/Pipedrive.
 - **P3** Dados por CNAE/CNPJ (lembrar: e-mail do CNPJ costuma ser do contador); painel web.
 
@@ -72,5 +74,9 @@ do domínio) para ter mensagem de venda clara. Abrir as demais depois do 1º pag
 - Posicionamento largo demais vira genérico: por isso playbooks e lançamento em 1 vertical.
 - Marca: verificar disponibilidade do nome antes de lançar.
 
-## 9. Critério de decisão
+## 9. Benchmarks de preço e funções do Explee
+Veja `BENCHMARKS.md` (valores convertidos para reais ao câmbio de R$ 5,77).
+Referência: ~R$ 0,23 por e-mail, com leads incluídos. Nosso preço-alvo inicial: R$ 0,22 a R$ 0,29.
+
+## 10. Critério de decisão
 3 clientes dispostos a pagar na vertical inicial antes de investir em painel e novas verticais.

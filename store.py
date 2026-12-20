@@ -87,6 +87,22 @@ def init_db() -> None:
                 ref TEXT UNIQUE,
                 created_at TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS contacts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                vertical TEXT NOT NULL,
+                name TEXT NOT NULL,
+                phone TEXT, email TEXT, source TEXT, notes TEXT, city TEXT,
+                src_created TEXT, src_last_contact TEXT,
+                interactions INTEGER NOT NULL DEFAULT 0,
+                extra_json TEXT,
+                status TEXT NOT NULL DEFAULT 'novo',
+                temperature TEXT, score INTEGER, reason_json TEXT, next_step TEXT,
+                call_script TEXT, gatekeeper_line TEXT, whatsapp_text TEXT,
+                email_subject TEXT, email_body TEXT, objections_json TEXT, flags_json TEXT,
+                created_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_contacts_user ON contacts(user_id, status, temperature);
             CREATE TABLE IF NOT EXISTS oauth_states (
                 state TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at TEXT NOT NULL
             );

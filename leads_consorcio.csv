@@ -1,0 +1,9 @@
+Nome;Telefone;E-mail;Origem;Observações;Data cadastro;Interações;Cidade
+Ana Exemplo;(11) 90000-0001;ana@exemplo.test;Indicação;Quero uma simulação de carta para imóvel, tenho urgência;17/12/2026;2;São Paulo
+Bruno Exemplo;(11) 90000-0002;bruno@exemplo.test;Anúncio Meta;Pediu valor da parcela;10/12/2026;0;Campinas
+Carla Exemplo;(11) 90000-0003;;Portal;Só estou olhando, sem pressa;15/12/2026;0;Santos
+Diego Exemplo;;diego@exemplo.test;Lista fria;;01/09/2026;0;Sorocaba
+Elisa Exemplo;(11) 90000-0005;elisa@exemplo.test;Anúncio Google;Não tenho interesse, pare de me ligar;02/12/2026;1;Osasco
+Fábio Exemplo;(11) 90000-0006;fabio@exemplo.test;Formulário do site;Gostaria de agendar uma conversa;18/12/2026;0;Guarulhos
+Ana Exemplo;(11) 90000-0001;ana2@exemplo.test;Indicação;duplicada pelo telefone;17/12/2026;0;São Paulo
+;;;;linha inválida (sem nome e sem contato);;;
